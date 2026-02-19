@@ -11,43 +11,38 @@
   .screen { display: none; flex-direction: column; align-items: center; justify-content: center; height: 100vh; padding: 24px; text-align: center; }
   .screen.active { display: flex; }
 
-  /* INTRO */
   #intro { background: #111; }
   #intro h1 { font-size: 2.4rem; font-weight: 900; margin-bottom: 8px; }
   #intro p { color: #aaa; font-size: 1rem; margin-bottom: 32px; line-height: 1.6; }
   #nameInput { background: #222; border: 2px solid #444; border-radius: 12px; color: #fff; font-size: 1.2rem; padding: 14px 20px; width: 100%; max-width: 300px; outline: none; text-align: center; margin-bottom: 16px; }
   #nameInput:focus { border-color: #4ade80; }
-  .btn { background: #4ade80; color: #111; border: none; border-radius: 14px; font-size: 1.2rem; font-weight: 800; padding: 16px 40px; cursor: pointer; width: 100%; max-width: 300px; transition: transform .1s, background .1s; }
+  .btn { background: #4ade80; color: #111; border: none; border-radius: 14px; font-size: 1.2rem; font-weight: 800; padding: 16px 40px; cursor: pointer; width: 100%; max-width: 300px; transition: transform .1s; }
   .btn:active { transform: scale(.96); }
   .btn.gray { background: #333; color: #fff; margin-top: 10px; }
   .btn.share { background: #facc15; color: #111; margin-top: 10px; }
+  .btn.donate-btn { background: #1a1a1a; color: #facc15; border: 1.5px solid #facc15; margin-top: 10px; }
 
-  /* WAIT */
   #wait { background: #1a1a2e; cursor: pointer; }
   #wait .wait-name { font-size: 1.1rem; color: #aaa; margin-bottom: 16px; }
   #wait .wait-big { font-size: 5rem; }
   #wait .wait-sub { font-size: 1rem; color: #777; margin-top: 16px; }
 
-  /* GO */
   #go { background: #16a34a; cursor: pointer; }
   #go .go-text { font-size: 3.5rem; font-weight: 900; margin-bottom: 8px; animation: pulse .3s ease; }
   #go .go-sub { font-size: 1rem; color: rgba(255,255,255,.7); }
   @keyframes pulse { from { transform: scale(.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
-  /* TOO EARLY */
   #early { background: #dc2626; }
   #early .early-big { font-size: 3rem; font-weight: 900; margin-bottom: 12px; }
   #early .early-sub { font-size: 1rem; color: rgba(255,255,255,.8); margin-bottom: 32px; }
 
-  /* RESULT */
   #result { background: #111; }
   #result .r-name { font-size: 1rem; color: #aaa; margin-bottom: 4px; }
   #result .r-time { font-size: 5rem; font-weight: 900; color: #4ade80; line-height: 1; }
   #result .r-grade { font-size: 2rem; margin: 12px 0 4px; }
   #result .r-grade-text { font-size: 1.1rem; color: #aaa; margin-bottom: 28px; }
 
-  /* LEADERBOARD */
-  #board { background: #111; }
+  #board { background: #111; overflow-y: auto; }
   #board h2 { font-size: 1.8rem; font-weight: 900; margin-bottom: 24px; }
   .lb-list { width: 100%; max-width: 340px; margin-bottom: 24px; }
   .lb-item { display: flex; align-items: center; gap: 12px; background: #1e1e1e; border-radius: 12px; padding: 14px 16px; margin-bottom: 10px; }
@@ -58,6 +53,11 @@
   .lb-item.first { background: #1a2e1a; border: 1.5px solid #4ade80; }
   .lb-item.last { background: #2e1a1a; border: 1.5px solid #dc2626; }
   .coffee-msg { font-size: 1rem; color: #f87171; font-weight: 700; margin-bottom: 20px; }
+
+  .donate-box { display: none; flex-direction: column; align-items: center; margin-top: 12px; background: #1a1a1a; border-radius: 16px; padding: 16px; width: 100%; max-width: 300px; }
+  .donate-box p { color: #aaa; font-size: .85rem; margin-bottom: 10px; }
+  .donate-box img { width: 200px; height: 200px; border-radius: 12px; background: #fff; padding: 8px; object-fit: contain; }
+  .donate-box small { color: #aaa; font-size: .8rem; margin-top: 8px; }
 </style>
 </head>
 <body>
@@ -88,8 +88,8 @@
 <div class="screen" id="early">
   <div class="early-big">😵 너무 일찍!</div>
   <div class="early-sub">초록색 되기 전에 눌렀어요<br>☕ <strong id="earlyName"></strong>님, 오늘 커피 사세요!</div>
-  <button class="btn" style="background:#fff;color:#dc2626;max-width:300px;margin-top:0" onclick="earlyOut()">확인 (다음 사람)</button>
-  <button class="btn gray" style="max-width:300px" onclick="showBoard()">📊 순위 보기</button>
+  <button class="btn" style="background:#fff;color:#dc2626;max-width:300px;" onclick="earlyOut()">확인 (다음 사람)</button>
+  <button class="btn gray" style="max-width:300px;" onclick="showBoard()">📊 순위 보기</button>
 </div>
 
 <!-- RESULT -->
@@ -103,13 +103,11 @@
   <button class="btn share" onclick="shareResult()" id="shareBtn">📋 결과 공유하기</button>
   <div id="shareBox" style="display:none;margin-top:16px;background:#222;border-radius:12px;padding:16px;max-width:300px;width:100%;font-size:.95rem;line-height:1.7;color:#fff;white-space:pre-wrap;word-break:break-all;text-align:left;"></div>
   <p id="shareTip" style="display:none;color:#aaa;font-size:.8rem;margin-top:8px;">위 텍스트를 길게 눌러 복사 후 카톡에 붙여넣기!</p>
-  <button class="btn" style="background:#1a1a1a;color:#facc15;border:1.5px solid #facc15;margin-top:10px;max-width:300px;" onclick="document.getElementById('donateBox').style.display=document.getElementById('donateBox').style.display==='none'?'flex':'none'">☕ 제작자 커피 사주기</button>
-  <div id="donateBox" style="display:none;flex-direction:column;align-items:center;margin-top:12px;background:#1a1a1a;border-radius:16px;padding:16px;max-width:300px;width:100%;">
-    <p style="color:#aaa;font-size:.85rem;margin-bottom:10px;">게임이 재밌었다면 커피 한 잔 어떠세요? ☕</p>
-    <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABJIAAASSCAYAAADq7cQfAAAAAXNSR0IArs4c6QAAAFBlWElmTU0AKgAAAAgAAgESAAMAAAABAAEAAIdpAAQAAAABAAAAJgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAAAEkqADAAQAAAABAAAEkgAAAAATJ3IhAABAAElEQVR4AezdibtsR1kv/vwReZ4rc0DmyUAYQphkHhS4gEC4gECQMMkoCAQjIAREFAQBDahowAEcCcpMRByYjoAyOTGIhiFBUIKASWT9Tu372+f27rO7evVbq1atWv3p59lP9j7d1VX1qe9aXetN794ndG4ECBAgQIAAAQIECBAgQIAAAQIEegic0OMxHkKAAAECBAgQIECAAAECBAgQIECgU0gSAgIECBAgQIAAAQIECBAgQIAAgV4CCkm9mDyIAAECBAgQIECAAAECBAgQIEBAIUkGCBAgQIAAAQIECBAgQIAAAQIEegkoJPVi8iACBAgQIECAAAECBAgQIECAAAGFJBkgQIAAAQIECBAgQIAAAQIECBDoJaCQ1IvJgwgQIECAAAECBAgQIECAAAECBBSSZIAAAQIECBAgQIAAAQIECBAgQKCXgEJSLyYPIkCAAAECBAgQIECAAAECBAgQUEiSAQIECBAgQIAAAQIECBAgQIAAgV4CCkm9mDyIAAECBAgQIECAAAECBAgQIEBAIUkGCBAgQIAAAQIECBAgQIAAAQIEegkoJPVi8iACBAgQIECAAAECBAgQIECAAAGFJBkgQIAAAQIECBAgQIAAAQIECBDoJaCQ1IvJgwgQIECAAAECBAgQIECAAAECBBSSZIAAAQIECBAgQIAAAQIECBAgQKCXgEJSLyYPIkCAAAECBAgQIECAAAECBAgQUEiSAQIECBAgQIAAAQIECBAgQIAAgV4CCkm9mDyIAAECBAgQIECAAAECBAgQIEBAIUkGCBAgQIAAAQIECBAgQIAAAQIEegkoJPVi8iACBAgQIECAAAECBAgQIECAAAGFJBkgQIAAAQIECBAgQIAAAQIECBDoJaCQ1IvJgwgQIECAAAECBAgQIECAAAECBBSSZIAAAQIECBAgQIAAAQIECBAgQKCXgEJSLyYPIkCAAAECBAgQIECAAAECBAgQUEiSAQIECBAgQIAAAQIECBAgQIAAgV4CCkm9mDyIAAECBAgQIECAAAECBAgQIEBAIUkGCBAgQIAAAQIECBAgQIAAAQIEegkoJPVi8iACBAgQIECAAAECBAgQIECAAAGFJBkgQIAAAQIECBAgQIAAAQIECBDoJaCQ1IvJgwgQIECAAAECBAgQIECAAAECBBSSZIAAAQIECBAgQIAAAQIECBAgQKCXgEJSLyYPIkCAAAECBAgQIECAAAECBAgQUEiSAQIECBAgQIAAAQIECBAgQIAAgV4CCkm9mDyIAAECBAgQIECAAAECBAgQIEBAIUkGCBAgQIAAAQIECBAgQIAAAQIEegkoJPVi8iACBAgQIECAAAECBAgQIECAAAGFJBkgQIAAAQIECBAgQIAAAQIECBDoJaCQ1IvJgwgQIECAAAECBAgQIECAAAECBBSSZIAAAQIECBAgQIAAAQIECBAgQKCXgEJSLyYPIkCAAAECBAgQIECAAAECBAgQUEiSAQIECBAgQIAAAQIECBAgQIAAgV4CCkm9mDyIAAECBAgQIECAAAECBAgQIEBAIUkGCBAgQIAAAQIECBAgQIAAAQIEegkoJPVi8iACBAgQIECAAAECBAgQIECAAAGFJBkgQIAAAQIECBAgQIAAAQIECBDoJaCQ1IvJgwgQIECAAAECBAgQIECAAAECBBSSZIAAAQIECBAgQIAAAQIECBAgQKCXgEJSLyYPIkCAAAECBAgQIECAAAECBAgQUEiSAQIECBAgQIAAAQIECBAgQIAAgV4CCkm9mDyIAAECBAgQIECAAAECBAgQIEBAIUkGCBAgQIAAAQIECBAgQIAAAQIEegkoJPVi8iACBAgQIECAAAECBAgQIECAAAGFJBkgQIAAAQIECBAgQIAAAQIECBDoJaCQ1IvJgwgQIECAAAECBAgQIECAAAECBBSSZIAAAQIECBAgQIAAAQIECBAgQKCXgEJSLyYPIkCAAAECBAgQIECAAAECBAgQUEiSAQIECBAgQIAAAQIECBAgQIAAgV4CCkm9mDyIAAECBAgQIECAAAECBAgQIEBAIUkGCBAgQIAAAQIECBAgQIAAAQIEegkoJPVi8iACBAgQIECAAAECBAgQIECAAAGFJBkgQIAAAQIECBAgQIAAAQIECBDoJaCQ1IvJgwgQIECAAAECBAgQIECAAAECBBSSZIAAAQIECBAgQIAAAQIECBAgQKCXgEJSLyYPIkCAAAECBAgQIECAAAECBAgQUEiSAQIECBAgQIAAAQIECBAgQIAAgV4CCkm9mDyIAAECBAgQIECAAAECBAgQIEBAIUkGCBAgQIAAAQIECBAgQIAAAQIEegkoJPVi8iACBAgQIECAAAECBAgQIECAAAGFJBkgQIAAAQIECBAgQIAAAQIECBDoJaCQ1IvJgwgQIECAAAECBAgQIECAAAECBBSSZIAAAQIECBAgQIAAAQIECBAgQKCXgEJSLyYPIkCAAAECBAgQIECAAAECBAgQUEiSAQIECBAgQIAAAQIECBAgQIAAgV4CCkm9mDyIAAECBAgQIECAAAECBAgQIEBAIUkGCBAgQIAAAQIECBAgQIAAAQIEegkoJPVi8iACBAgQIECAAAECBAgQIECAAAGFJBkgQIAAAQIECBAgQIAAAQIECBDoJaCQ1IvJgwgQIECAAAECBAgQIECAAAECBBSSZIAAAQIECBAgQIAAAQIECBAgQKCXgEJSLyYPIkCAAAECBAgQIECAAAECBAgQUEiSAQIECBAgQIAAAQIECBAgQIAAgV4CCkm9mDyIAAECBAgQIECAAAECBAgQIEBAIUkGCBAgQIAAAQIECBAgQIAAAQIEegpM6wAAAABJRU5ErkJggg==" 
-         style="width:200px;height:200px;border-radius:12px;background:#fff;padding:8px;object-fit:contain;" 
-         alt="토스 QR" />
-    <p style="color:#aaa;font-size:.8rem;margin-top:8px;">카메라로 QR을 스캔하세요</p>
+  <button class="btn donate-btn" onclick="toggleDonate('donate1')">☕ 제작자 커피 사주기</button>
+  <div id="donate1" class="donate-box">
+    <p>게임이 재밌었다면 커피 한 잔 어떠세요? ☕</p>
+    <img src="Support_QR.png" alt="토스 QR" />
+    <small>카메라로 QR을 스캔하세요</small>
   </div>
 </div>
 
@@ -120,6 +118,12 @@
   <div class="coffee-msg" id="coffeeMsg"></div>
   <button class="btn" onclick="nextPlayer()">➕ 다음 사람 추가</button>
   <button class="btn gray" onclick="resetAll()">🔄 처음부터</button>
+  <button class="btn donate-btn" onclick="toggleDonate('donate2')">☕ 제작자 커피 사주기</button>
+  <div id="donate2" class="donate-box">
+    <p>게임이 재밌었다면 커피 한 잔 어떠세요? ☕</p>
+    <img src="Support_QR.png" alt="토스 QR" />
+    <small>카메라로 QR을 스캔하세요</small>
+  </div>
 </div>
 
 <script>
@@ -136,13 +140,12 @@
     { max: Infinity, emoji: '🦥', text: '나무늘보 등장' },
   ];
 
-  function getGrade(sec) {
-    return grades.find(g => sec < g.max);
-  }
+  function getGrade(sec) { return grades.find(g => sec < g.max); }
+  function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); document.getElementById(id).classList.add('active'); }
 
-  function show(id) {
-    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-    document.getElementById(id).classList.add('active');
+  function toggleDonate(id) {
+    const box = document.getElementById(id);
+    box.style.display = box.style.display === 'flex' ? 'none' : 'flex';
   }
 
   function startPlayer() {
@@ -157,10 +160,7 @@
     document.getElementById('waitName').textContent = currentName + '님, 준비하세요...';
     show('wait');
     const delay = 1500 + Math.random() * 3000;
-    waitTimer = setTimeout(() => {
-      goTime = Date.now();
-      show('go');
-    }, delay);
+    waitTimer = setTimeout(() => { goTime = Date.now(); show('go'); }, delay);
   }
 
   function tooEarly() {
@@ -172,31 +172,26 @@
     show('early');
   }
 
-  function earlyOut() {
-    nextPlayer();
-  }
+  function earlyOut() { nextPlayer(); }
 
   function tap() {
     const elapsed = (Date.now() - goTime) / 1000;
     const g = getGrade(elapsed);
     players.push({ name: currentName, time: elapsed, grade: g });
-
     document.getElementById('rName').textContent = currentName + '님의 기록';
     document.getElementById('rTime').textContent = elapsed.toFixed(2) + '초';
     document.getElementById('rGrade').textContent = g.emoji;
     document.getElementById('rGradeText').textContent = g.text;
-
-    // share text
     document.getElementById('shareBtn').dataset.txt =
-      `⚡ 반응속도 테스트\n${currentName}: ${elapsed.toFixed(2)}초 ${g.emoji}\n${g.text}\n\n나도 해보기 → (링크)`;
-
+      `⚡ 번개 손 테스트\n${currentName}: ${elapsed.toFixed(2)}초 ${g.emoji}\n${g.text}\n\n나도 해보기 → (링크)`;
+    document.getElementById('shareBox').style.display = 'none';
+    document.getElementById('shareTip').style.display = 'none';
+    document.getElementById('donate1').style.display = 'none';
     show('result');
     document.getElementById('boardBtn').style.display = 'flex';
   }
 
-  function nextPlayer() {
-    show('intro');
-  }
+  function nextPlayer() { show('intro'); }
 
   function showBoard() {
     if (players.length === 0) { show('intro'); return; }
@@ -207,20 +202,15 @@
       const div = document.createElement('div');
       div.className = 'lb-item' + (i === 0 ? ' first' : i === sorted.length - 1 ? ' last' : '');
       const medals = ['🥇','🥈','🥉'];
-      div.innerHTML = `
-        <div class="lb-rank">${medals[i] || (i+1)}</div>
-        <div class="lb-name">${p.name}</div>
-        <div class="lb-time">${p.time.toFixed(2)}초</div>
-        <div class="lb-grade">${p.grade.emoji}</div>
-      `;
+      div.innerHTML = `<div class="lb-rank">${medals[i] || (i+1)}</div><div class="lb-name">${p.name}</div><div class="lb-time">${p.out ? '아웃💀' : p.time.toFixed(2)+'초'}</div><div class="lb-grade">${p.grade.emoji}</div>`;
       list.appendChild(div);
     });
-    const loser = sorted[sorted.length - 1];
     const outPlayers = players.filter(p => p.out).map(p => p.name);
-    const coffeeMsg = outPlayers.length > 0
+    const loser = sorted[sorted.length - 1];
+    document.getElementById('coffeeMsg').textContent = outPlayers.length > 0
       ? `☕ ${outPlayers.join(', ')}님은 반칙! 무조건 커피 사세요!`
       : sorted.length >= 2 ? `☕ ${loser.name}님, 오늘 커피 한 잔 부탁해요!` : '더 많은 사람이 참여하면 순위가 나와요!';
-    document.getElementById('coffeeMsg').textContent = coffeeMsg;
+    document.getElementById('donate2').style.display = 'none';
     show('board');
   }
 
