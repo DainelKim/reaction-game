@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>⚡ 번개 손 테스트</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; background: #111; color: #fff; height: 100vh; overflow: hidden; user-select: none; }
+
+  .screen { display: none; flex-direction: column; align-items: center; justify-content: center; height: 100vh; padding: 24px; text-align: center; }
+  .screen.active { display: flex; }
+
+  /* INTRO */
+  #intro { background: #111; }
+  #intro h1 { font-size: 2.4rem; font-weight: 900; margin-bottom: 8px; }
+  #intro p { color: #aaa; font-size: 1rem; margin-bottom: 32px; line-height: 1.6; }
+  #nameInput { background: #222; border: 2px solid #444; border-radius: 12px; color: #fff; font-size: 1.2rem; padding: 14px 20px; width: 100%; max-width: 300px; outline: none; text-align: center; margin-bottom: 16px; }
+  #nameInput:focus { border-color: #4ade80; }
+  .btn { background: #4ade80; color: #111; border: none; border-radius: 14px; font-size: 1.2rem; font-weight: 800; padding: 16px 40px; cursor: pointer; width: 100%; max-width: 300px; transition: transform .1s, background .1s; }
+  .btn:active { transform: scale(.96); }
+  .btn.gray { background: #333; color: #fff; margin-top: 10px; }
+  .btn.share { background: #facc15; color: #111; margin-top: 10px; }
+
+  /* WAIT */
+  #wait { background: #1a1a2e; cursor: pointer; }
+  #wait .wait-name { font-size: 1.1rem; color: #aaa; margin-bottom: 16px; }
+  #wait .wait-big { font-size: 5rem; }
+  #wait .wait-sub { font-size: 1rem; color: #777; margin-top: 16px; }
+
+  /* GO */
+  #go { background: #16a34a; cursor: pointer; }
+  #go .go-text { font-size: 3.5rem; font-weight: 900; margin-bottom: 8px; animation: pulse .3s ease; }
+  #go .go-sub { font-size: 1rem; color: rgba(255,255,255,.7); }
+  @keyframes pulse { from { transform: scale(.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+  /* TOO EARLY */
+  #early { background: #dc2626; }
+  #early .early-big { font-size: 3rem; font-weight: 900; margin-bottom: 12px; }
+  #early .early-sub { font-size: 1rem; color: rgba(255,255,255,.8); margin-bottom: 32px; }
+
+  /* RESULT */
+  #result { background: #111; }
+  #result .r-name { font-size: 1rem; color: #aaa; margin-bottom: 4px; }
+  #result .r-time { font-size: 5rem; font-weight: 900; color: #4ade80; line-height: 1; }
+  #result .r-grade { font-size: 2rem; margin: 12px 0 4px; }
+  #result .r-grade-text { font-size: 1.1rem; color: #aaa; margin-bottom: 28px; }
+
+  /* LEADERBOARD */
+  #board { background: #111; }
+  #board h2 { font-size: 1.8rem; font-weight: 900; margin-bottom: 24px; }
+  .lb-list { width: 100%; max-width: 340px; margin-bottom: 24px; }
+  .lb-item { display: flex; align-items: center; gap: 12px; background: #1e1e1e; border-radius: 12px; padding: 14px 16px; margin-bottom: 10px; }
+  .lb-rank { font-size: 1.4rem; width: 32px; text-align: center; }
+  .lb-name { flex: 1; font-size: 1rem; font-weight: 700; }
+  .lb-time { font-size: 1.1rem; font-weight: 900; color: #4ade80; }
+  .lb-grade { font-size: 1.2rem; }
+  .lb-item.first { background: #1a2e1a; border: 1.5px solid #4ade80; }
+  .lb-item.last { background: #2e1a1a; border: 1.5px solid #dc2626; }
+  .coffee-msg { font-size: 1rem; color: #f87171; font-weight: 700; margin-bottom: 20px; }
+</style>
+</head>
+<body>
+
+<!-- INTRO -->
+<div class="screen active" id="intro">
+  <h1>⚡ 번개 손 테스트</h1>
+  <p>초록 화면이 뜨면<br>최대한 빨리 탭하세요!<br><span style="color:#facc15;font-weight:700;">가장 느린 사람이 커피 산다 ☕</span></p>
+  <input type="text" id="nameInput" placeholder="이름 입력" maxlength="8" />
+  <button class="btn" onclick="startPlayer()">시작</button>
+  <button class="btn gray" onclick="showBoard()" id="boardBtn" style="display:none">📊 지금까지 순위 보기</button>
+</div>
+
+<!-- WAIT -->
+<div class="screen" id="wait" onclick="tooEarly()">
+  <div class="wait-name" id="waitName"></div>
+  <div class="wait-big">🔴</div>
+  <div class="wait-sub">초록색으로 바뀌면 탭!</div>
+</div>
+
+<!-- GO -->
+<div class="screen" id="go" onclick="tap()">
+  <div class="go-text">지금!</div>
+  <div class="go-sub">탭하세요!</div>
+</div>
+
+<!-- TOO EARLY -->
+<div class="screen" id="early">
+  <div class="early-big">😵 너무 일찍!</div>
+  <div class="early-sub">초록색 되기 전에 눌렀어요<br>☕ <strong id="earlyName"></strong>님, 오늘 커피 사세요!</div>
+  <button class="btn" style="background:#fff;color:#dc2626;max-width:300px;margin-top:0" onclick="earlyOut()">확인 (다음 사람)</button>
+  <button class="btn gray" style="max-width:300px" onclick="showBoard()">📊 순위 보기</button>
+</div>
+
+<!-- RESULT -->
+<div class="screen" id="result">
+  <div class="r-name" id="rName"></div>
+  <div class="r-time" id="rTime"></div>
+  <div class="r-grade" id="rGrade"></div>
+  <div class="r-grade-text" id="rGradeText"></div>
+  <button class="btn" onclick="nextPlayer()">다음 사람 →</button>
+  <button class="btn gray" onclick="showBoard()">📊 지금까지 순위</button>
+  <button class="btn share" onclick="shareResult()" id="shareBtn">📋 결과 공유하기</button>
+  <div id="shareBox" style="display:none;margin-top:16px;background:#222;border-radius:12px;padding:16px;max-width:300px;width:100%;font-size:.95rem;line-height:1.7;color:#fff;white-space:pre-wrap;word-break:break-all;text-align:left;"></div>
+  <p id="shareTip" style="display:none;color:#aaa;font-size:.8rem;margin-top:8px;">위 텍스트를 길게 눌러 복사 후 카톡에 붙여넣기!</p>
+  <button class="btn" style="background:#1a1a1a;color:#facc15;border:1.5px solid #facc15;margin-top:10px;max-width:300px;" onclick="document.getElementById('donateBox').style.display=document.getElementById('donateBox').style.display==='none'?'flex':'none'">☕ 제작자 커피 사주기</button>
+  <div id="donateBox" style="display:none;flex-direction:column;align-items:center;margin-top:12px;background:#1a1a1a;border-radius:16px;padding:16px;max-width:300px;width:100%;">
+    <p style="color:#aaa;font-size:.85rem;margin-bottom:10px;">게임이 재밌었다면 커피 한 잔 어떠세요? ☕</p>
+    <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABJIAAASSCAYAAADq7cQfAAAAAXNSR0IArs4c6QAAAFBlWElmTU0AKgAAAAgAAgESAAMAAAABAAEAAIdpAAQAAAABAAAAJgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAAAEkqADAAQAAAABAAAEkgAAAAATJ3IhAABAAElEQVR4AezdibtsR1kv/vwReZ4rc0DmyUAYQphkHhS4gEC4gECQMMkoCAQjIAREFAQBDahowAEcCcpMRByYjoAyOTGIhiFBUIKASWT9Tu372+f27rO7evVbq1atWv3p59lP9j7d1VX1qe9aXetN794ndG4ECBAgQIAAAQIECBAgQIAAAQIEegic0OMxHkKAAAECBAgQIECAAAECBAgQIECgU0gSAgIECBAgQIAAAQIECBAgQIAAgV4CCkm9mDyIAAECBAgQIECAAAECBAgQIEBAIUkGCBAgQIAAAQIECBAgQIAAAQIEegkoJPVi8iACBAgQIECAAAECBAgQIECAAAGFJBkgQIAAAQIECBAgQIAAAQIECBDoJaCQ1IvJgwgQIECAAAECBAgQIECAAAECBBSSZIAAAQIECBAgQIAAAQIECBAgQKCXgEJSLyYPIkCAAAECBAgQIECAAAECBAgQUEiSAQIECBAgQIAAAQIECBAgQIAAgV4CCkm9mDyIAAECBAgQIECAAAECBAgQIEBAIUkGCBAgQIAAAQIECBAgQIAAAQIEegkoJPVi8iACBAgQIECAAAECBAgQIECAAAGFJBkgQIAAAQIECBAgQIAAAQIECBDoJaCQ1IvJgwgQIECAAAECBAgQIECAAAECBBSSZIAAAQIECBAgQIAAAQIECBAgQKCXgEJSLyYPIkCAAAECBAgQIECAAAECBAgQUEiSAQIECBAgQIAAAQIECBAgQIAAgV4CCkm9mDyIAAECBAgQIECAAAECBAgQIEBAIUkGCBAgQIAAAQIECBAgQIAAAQIEegkoJPVi8iACBAgQIECAAAECBAgQIECAAAGFJBkgQIAAAQIECBAgQIAAAQIECBDoJaCQ1IvJgwgQIECAAAECBAgQIECAAAECBBSSZIAAAQIECBAgQIAAAQIECBAgQKCXgEJSLyYPIkCAAAECBAgQIECAAAECBAgQUEiSAQIECBAgQIAAAQIECBAgQIAAgV4CCkm9mDyIAAECBAgQIECAAAECBAgQIEBAIUkGCBAgQIAAAQIECBAgQIAAAQIEegkoJPVi8iACBAgQIECAAAECBAgQIECAAAGFJBkgQIAAAQIECBAgQIAAAQIECBDoJaCQ1IvJgwgQIECAAAECBAgQIECAAAECBBSSZIAAAQIECBAgQIAAAQIECBAgQKCXgEJSLyYPIkCAAAECBAgQIECAAAECBAgQUEiSAQIECBAgQIAAAQIECBAgQIAAgV4CCkm9mDyIAAECBAgQIECAAAECBAgQIEBAIUkGCBAgQIAAAQIECBAgQIAAAQIEegkoJPVi8iACBAgQIECAAAECBAgQIECAAAGFJBkgQIAAAQIECBAgQIAAAQIECBDoJaCQ1IvJgwgQIECAAAECBAgQIECAAAECBBSSZIAAAQIECBAgQIAAAQIECBAgQKCXgEJSLyYPIkCAAAECBAgQIECAAAECBAgQUEiSAQIECBAgQIAAAQIECBAgQIAAgV4CCkm9mDyIAAECBAgQIECAAAECBAgQIEBAIUkGCBAgQIAAAQIECBAgQIAAAQIEegkoJPVi8iACBAgQIECAAAECBAgQIECAAAGFJBkgQIAAAQIECBAgQIAAAQIECBDoJaCQ1IvJgwgQIECAAAECBAgQIECAAAECBBSSZIAAAQIECBAgQIAAAQIECBAgQKCXgEJSLyYPIkCAAAECBAgQIECAAAECBAgQUEiSAQIECBAgQIAAAQIECBAgQIAAgV4CCkm9mDyIAAECBAgQIECAAAECBAgQIEBAIUkGCBAgQIAAAQIECBAgQIAAAQIEegkoJPVi8iACBAgQIECAAAECBAgQIECAAAGFJBkgQIAAAQIECBAgQIAAAQIECBDoJaCQ1IvJgwgQIECAAAECBAgQIECAAAECBBSSZIAAAQIECBAgQIAAAQIECBAgQKCXgEJSLyYPIkCAAAECBAgQIECAAAECBAgQUEiSAQIECBAgQIAAAQIECBAgQIAAgV4CCkm9mDyIAAECBAgQIECAAAECBAgQIEBAIUkGCBAgQIAAAQIECBAgQIAAAQIEegkoJPVi8iACBAgQIECAAAECBAgQIECAAAGFJBkgQIAAAQIECBAgQIAAAQIECBDoJaCQ1IvJgwgQIECAAAECBAgQIECAAAECBBSSZIAAAQIECBAgQIAAAQIECBAgQKCXgEJSLyYPIkCAAAECBAgQIECAAAECBAgQUEiSAQIECBAgQIAAAQIECBAgQIAAgV4CCkm9mDyIAAECBAgQIECAAAECBAgQIEBAIUkGCBAgQIAAAQIECBAgQIAAAQIEegkoJPVi8iACBAgQIECAAAECBAgQIECAAAGFJBkgQIAAAQIECBAgQIAAAQIECBDoJaCQ1IvJgwgQIECAAAECBAgQIECAAAECBBSSZIAAAQIECBAgQIAAAQIECBAgQKCXgEJSLyYPIkCAAAECBAgQIECAAAECBAgQUEiSAQIECBAgQIAAAQIECBAgQIAAgV4CCkm9mDyIAAECBAgQIECAAAECBAgQIEBAIUkGCBAgQIAAAQIECBAgQIAAAQIEegkoJPVi8iACBAgQIECAAAECBAgQIECAAAGFJBkgQIAAAQIECBAgQIAAAQIECBDoJaCQ1IvJgwgQIECAAAECBAgQIECAAAECBBSSZIAAAQIECBAgQIAAAQIECBAgQKCXgEJSLyYPIkCAAAECBAgQIECAAAECBAgQUEiSAQIECBAgQIAAAQIECBAgQIAAgV4CCkm9mDyIAAECBAgQIECAAAECBAgQIEBAIUkGCBAgQIAAAQIECBAgQIAAAQIEegpM6wAAAABJRU5ErkJggg==" 
+         style="width:200px;height:200px;border-radius:12px;background:#fff;padding:8px;object-fit:contain;" 
+         alt="토스 QR" />
+    <p style="color:#aaa;font-size:.8rem;margin-top:8px;">카메라로 QR을 스캔하세요</p>
+  </div>
+</div>
+
+<!-- LEADERBOARD -->
+<div class="screen" id="board">
+  <h2>☕ 커피내기 순위</h2>
+  <div class="lb-list" id="lbList"></div>
+  <div class="coffee-msg" id="coffeeMsg"></div>
+  <button class="btn" onclick="nextPlayer()">➕ 다음 사람 추가</button>
+  <button class="btn gray" onclick="resetAll()">🔄 처음부터</button>
+</div>
+
+<script>
+  const players = [];
+  let currentName = '';
+  let goTime = 0;
+  let waitTimer = null;
+
+  const grades = [
+    { max: 0.15, emoji: '⚡', text: '번개 손이다!' },
+    { max: 0.20, emoji: '🐆', text: '반응 빠르네요!' },
+    { max: 0.27, emoji: '😎', text: '평균 이상!' },
+    { max: 0.35, emoji: '🐢', text: '좀 느린데요...' },
+    { max: Infinity, emoji: '🦥', text: '나무늘보 등장' },
+  ];
+
+  function getGrade(sec) {
+    return grades.find(g => sec < g.max);
+  }
+
+  function show(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  function startPlayer() {
+    const n = document.getElementById('nameInput').value.trim();
+    if (!n) { document.getElementById('nameInput').focus(); return; }
+    currentName = n;
+    document.getElementById('nameInput').value = '';
+    beginWait();
+  }
+
+  function beginWait() {
+    document.getElementById('waitName').textContent = currentName + '님, 준비하세요...';
+    show('wait');
+    const delay = 1500 + Math.random() * 3000;
+    waitTimer = setTimeout(() => {
+      goTime = Date.now();
+      show('go');
+    }, delay);
+  }
+
+  function tooEarly() {
+    clearTimeout(waitTimer);
+    document.getElementById('earlyName').textContent = currentName;
+    const earlyGrade = { emoji: '😵', text: '너무 일찍 눌렀어요 (아웃!)' };
+    players.push({ name: currentName, time: Infinity, grade: earlyGrade, out: true });
+    document.getElementById('boardBtn').style.display = 'flex';
+    show('early');
+  }
+
+  function earlyOut() {
+    nextPlayer();
+  }
+
+  function tap() {
+    const elapsed = (Date.now() - goTime) / 1000;
+    const g = getGrade(elapsed);
+    players.push({ name: currentName, time: elapsed, grade: g });
+
+    document.getElementById('rName').textContent = currentName + '님의 기록';
+    document.getElementById('rTime').textContent = elapsed.toFixed(2) + '초';
+    document.getElementById('rGrade').textContent = g.emoji;
+    document.getElementById('rGradeText').textContent = g.text;
+
+    // share text
+    document.getElementById('shareBtn').dataset.txt =
+      `⚡ 반응속도 테스트\n${currentName}: ${elapsed.toFixed(2)}초 ${g.emoji}\n${g.text}\n\n나도 해보기 → (링크)`;
+
+    show('result');
+    document.getElementById('boardBtn').style.display = 'flex';
+  }
+
+  function nextPlayer() {
+    show('intro');
+  }
+
+  function showBoard() {
+    if (players.length === 0) { show('intro'); return; }
+    const sorted = [...players].sort((a, b) => a.time - b.time);
+    const list = document.getElementById('lbList');
+    list.innerHTML = '';
+    sorted.forEach((p, i) => {
+      const div = document.createElement('div');
+      div.className = 'lb-item' + (i === 0 ? ' first' : i === sorted.length - 1 ? ' last' : '');
+      const medals = ['🥇','🥈','🥉'];
+      div.innerHTML = `
+        <div class="lb-rank">${medals[i] || (i+1)}</div>
+        <div class="lb-name">${p.name}</div>
+        <div class="lb-time">${p.time.toFixed(2)}초</div>
+        <div class="lb-grade">${p.grade.emoji}</div>
+      `;
+      list.appendChild(div);
+    });
+    const loser = sorted[sorted.length - 1];
+    const outPlayers = players.filter(p => p.out).map(p => p.name);
+    const coffeeMsg = outPlayers.length > 0
+      ? `☕ ${outPlayers.join(', ')}님은 반칙! 무조건 커피 사세요!`
+      : sorted.length >= 2 ? `☕ ${loser.name}님, 오늘 커피 한 잔 부탁해요!` : '더 많은 사람이 참여하면 순위가 나와요!';
+    document.getElementById('coffeeMsg').textContent = coffeeMsg;
+    show('board');
+  }
+
+  function shareResult() {
+    const txt = document.getElementById('shareBtn').dataset.txt;
+    const box = document.getElementById('shareBox');
+    const tip = document.getElementById('shareTip');
+    box.textContent = txt;
+    box.style.display = 'block';
+    tip.style.display = 'block';
+  }
+
+  function resetAll() {
+    players.length = 0;
+    document.getElementById('boardBtn').style.display = 'none';
+    show('intro');
+  }
+</script>
+</body>
+</html>
